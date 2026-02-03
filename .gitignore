@@ -1,7 +1,66 @@
-.vscode/*
-!.vscode/extensions.json
+# AI Agent
+.agent/
+.agent/**
+
+# OS files
+Thumbs.db
+Desktop.ini
+.DS_Store
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+ENV/
+env/
+.env
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+backend/__pycache__/
+backend/src/__pycache__/
+backend/src/api/__pycache__/
+backend/src/api/endpoints/__pycache__/
+backend/src/core/__pycache__/
+backend/src/domain/__pycache__/
+backend/src/domain/models/__pycache__/
+backend/src/infrastructure/__pycache__/
+backend/src/infrastructure/storage/__pycache__/
+backend/src/services/__pycache__/
+backend/tests/__pycache__/
+backend/tests/steps/__pycache__/
+
+# Node.js
 node_modules/
-/test-results/
-/playwright-report/
-/blob-report/
-/playwright/.cache/
+frontend/node_modules/
+dist/
+dist-ssr/
+*.local
+.npm
+.eslintcache
+
+# Databases
+*.db
+*.sqlite3
+mysql_data/
+backend/km_platform.db
+
+# Storage / Uploads
+storage_backend/
+backend/storage_backend/
+frontend/public/uploads/
+
+# IDEs
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Docker
+.docker/
+
+# Temp
+reset_password.py
+backend/reset_password.py

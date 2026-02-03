@@ -1,0 +1,76 @@
+version: '3.8'
+
+services:
+  backend:
+    build: .
+    container_name: kmp_backend
+    ports:
+      # Host:Container - Changed to 8010 to avoid conflict with local 8000/8080
+      - "8010:8000"
+    environment:
+      # Backend connects to 'db' service internally on port 3306 (unchanged)
+      - DATABASE_URL=mysql+pymysql://kmp_user:kmp_password@db:3306/kmp_db
+      - REDIS_URL=redis://redis:6379/0
+      - SECRET_KEY=kmp-super-secret-key-docker
+      - ADMIN_PASSWORD=admin123
+      - UPLOAD_DIR=/app/storage_backend
+    volumes:
+      - ./storage_backend:/app/storage_backend
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_started
+    networks:
+      - kmp_network
+
+  frontend:
+    build:
+      context: ../frontend
+      target: dev-stage
+    container_name: kmp_frontend
+    ports:
+      - "5173:5173"
+    environment:
+      - VITE_API_URL=http://localhost:8010/
+    depends_on:
+      - backend
+    networks:
+      - kmp_network
+
+  db:
+    image: mysql:8.0
+    container_name: kmp_db
+    environment:
+      - MYSQL_ROOT_PASSWORD=rootpassword
+      - MYSQL_DATABASE=kmp_db
+      - MYSQL_USER=kmp_user
+      - MYSQL_PASSWORD=kmp_password
+    ports:
+      # Host:Container - Changed to 3307 to avoid conflict with local MySQL
+      - "3307:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+    networks:
+      - kmp_network
+    healthcheck:
+      test: [ "CMD", "mysqladmin", "ping", "-h", "localhost" ]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:alpine
+    container_name: kmp_redis
+    ports:
+      # Host:Container - Changed to 6380 to avoid conflict with local Redis
+      - "6380:6379"
+    networks:
+      - kmp_network
+
+networks:
+  kmp_network:
+    driver: bridge
+
+volumes:
+  mysql_data:

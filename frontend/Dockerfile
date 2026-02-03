@@ -1,26 +1,27 @@
-# Stage 0, "build-stage", based on Bun, to build and compile the frontend
-FROM oven/bun:1 AS build-stage
+# Build stage
+FROM node:20-alpine as build-stage
 
 WORKDIR /app
 
-COPY package.json bun.lock /app/
+COPY package*.json ./
 
-COPY frontend/package.json /app/frontend/
+RUN npm install
 
-WORKDIR /app/frontend
+COPY . .
 
-RUN bun install
+# In local dev we might just run `npm run dev`, but for containerization "integration" usually implies caching modules.
+# However, if we want to run dev server in docker compose:
+# CMD ["npm", "run", "dev", "--", "--host"]
 
-COPY ./frontend /app/frontend
-ARG VITE_API_URL
+# Production build stage (Verification per plan)
+RUN npm run build
 
-RUN bun run build
-
-
-# Stage 1, based on Nginx, to have only the compiled app, ready for production with Nginx
-FROM nginx:1
-
-COPY --from=build-stage /app/frontend/dist/ /usr/share/nginx/html
-
-COPY ./frontend/nginx.conf /etc/nginx/conf.d/default.conf
-COPY ./frontend/nginx-backend-not-found.conf /etc/nginx/extra-conf.d/backend-not-found.conf
+# For serving in Docker Compose dev env, we can stick to a simple node image or Nginx.
+# Given "Web Application Development" prefers dev server for local:
+FROM node:20-alpine as dev-stage
+WORKDIR /app
+COPY package*.json ./
+RUN npm install
+COPY . .
+EXPOSE 5173
+CMD ["npm", "run", "dev", "--", "--host"]
